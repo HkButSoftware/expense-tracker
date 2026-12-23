@@ -1,6 +1,24 @@
-def add_expense(expenses):
+from datetime import datetime
 
-    pass  # ask for amount, category, date; append a dictionary
+def add_expense(expenses):
+    while True:
+        try:
+            amount = float(input("Enter amount: "))
+            break
+        except ValueError:
+            print("Amount must be a number.")
+
+    category = input("Enter category: ").strip().title()
+    while True:
+        date = input("Enter date (YYYY-MM-DD): ").strip()
+        try:
+            datetime.strptime(date, "%Y-%m-%d") # compares date against given format
+            break # only reaches here if date format is correct
+        except ValueError:
+            print("Invalid date, try again.")
+
+    dictionary = {"amount": amount, "category": category, "date": date}
+    expenses.append(dictionary)
 
 def list_expenses(expenses):
     pass  # print each expense on its own line
@@ -11,7 +29,7 @@ def main():
         choice = input("1) Add  2) List  3) Quit: ")
         # call the right function, or break
         if choice == "1":
-            pass
+            add_expense(expenses)
         elif choice == "2":
             pass
         elif choice == "3":
