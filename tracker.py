@@ -21,7 +21,12 @@ def add_expense(expenses):
     expenses.append(dictionary)
 
 def list_expenses(expenses):
-    pass  # print each expense on its own line
+    if not expenses:
+        print("No expenses yet.")
+        return 
+    for expense in expenses:
+        print(f"Category: {expense["category"]}, Amount: {expense["amount"]:.2f} SAR, Date: {expense["date"]}")
+    return
 
 def main():
     expenses = []
@@ -31,7 +36,7 @@ def main():
         if choice == "1":
             add_expense(expenses)
         elif choice == "2":
-            pass
+            list_expenses(expenses)
         elif choice == "3":
             break
         else:
