@@ -15,6 +15,7 @@ def create_table():
     conn.commit() # saves changes
     conn.close() # closes connection to database
 
+
 def add_expense():
     amount = read_amount()
     #TODO proper validation (empty category etc)
@@ -22,6 +23,10 @@ def add_expense():
     date = read_date()
 
     amount_halalas = round(amount * 100)
+    save_expense(amount_halalas, category, date)
+
+
+def save_expense(amount_halalas, category, date):
     conn = sqlite3.connect("expenses.db")
     conn.execute(
         "INSERT INTO expenses (amount_halalas, category, date) VALUES (?, ?, ?)",
@@ -30,6 +35,8 @@ def add_expense():
     )
     conn.commit()
     conn.close()
+
+
 def read_amount():
     while True:
         try:
@@ -40,6 +47,10 @@ def read_amount():
                 return amount
         except ValueError:
             print("Amount must be a number.")
+def read_category():
+    pass 
+
+
 def read_date():
     while True:
         date = input("Enter date (YYYY-MM-DD): ").strip()
@@ -48,17 +59,20 @@ def read_date():
             return date # only reaches here if date format is correct
         except ValueError:
             print("Invalid date, try again.")
+
+
 def list_expenses():
     conn = sqlite3.connect("expenses.db")
     rows = conn.execute(
         "SELECT date, category, amount_halalas FROM expenses"
-    ).fetchall()
+    ).fetchall() # fetchall will get all the selected items as a list of tuples 
     conn.close()
     if not rows:
         print("No expenses yet.")
         return 
     for date, category, amount_halalas in rows:
         print(f"Category: {category}, Amount: {amount_halalas / 100:.2f} SAR, Date: {date}")
+
 
 def main():
     create_table()
@@ -73,6 +87,7 @@ def main():
             break
         else:
             print("Invalid choice, enter 1, 2 or 3.")
+
 
 if __name__ == "__main__":
     main()
