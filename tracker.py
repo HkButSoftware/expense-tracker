@@ -1,5 +1,6 @@
 from datetime import datetime
 import sqlite3
+import math
 
 def create_table():
     conn = sqlite3.connect("expenses.db") # connects to the expenses database
@@ -15,13 +16,7 @@ def create_table():
     conn.close() # closes connection to database
 
 def add_expense():
-    while True:
-        try:
-            amount = float(input("Enter amount: "))
-            break
-        except ValueError:
-            print("Amount must be a number.")
-
+    amount = read_amount()
     category = input("Enter category: ").strip().title()
     while True:
         date = input("Enter date (YYYY-MM-DD): ").strip()
@@ -40,7 +35,16 @@ def add_expense():
     )
     conn.commit()
     conn.close()
-
+def read_amount():
+    while True:
+        try:
+            amount = float(input("Enter amount: "))
+            if not math.isfinite(amount) or amount < 0:
+                print("Number must be a valid non negative finite number.")
+            else:
+                return amount
+        except ValueError:
+            print("Amount must be a number.")
 def list_expenses():
     conn = sqlite3.connect("expenses.db")
     rows = conn.execute(
