@@ -17,14 +17,9 @@ def create_table():
 
 def add_expense():
     amount = read_amount()
+    #TODO proper validation (empty category etc)
     category = input("Enter category: ").strip().title()
-    while True:
-        date = input("Enter date (YYYY-MM-DD): ").strip()
-        try:
-            datetime.strptime(date, "%Y-%m-%d") # compares date against given format
-            break # only reaches here if date format is correct
-        except ValueError:
-            print("Invalid date, try again.")
+    date = read_date()
 
     amount_halalas = round(amount * 100)
     conn = sqlite3.connect("expenses.db")
@@ -45,6 +40,14 @@ def read_amount():
                 return amount
         except ValueError:
             print("Amount must be a number.")
+def read_date():
+    while True:
+        date = input("Enter date (YYYY-MM-DD): ").strip()
+        try:
+            datetime.strptime(date, "%Y-%m-%d") # compares date against given format
+            return date # only reaches here if date format is correct
+        except ValueError:
+            print("Invalid date, try again.")
 def list_expenses():
     conn = sqlite3.connect("expenses.db")
     rows = conn.execute(
