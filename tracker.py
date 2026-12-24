@@ -18,8 +18,7 @@ def create_table():
 
 def add_expense():
     amount = read_amount()
-    #TODO proper validation (empty category etc)
-    category = input("Enter category: ").strip().title()
+    category = read_category()
     date = read_date()
 
     amount_halalas = round(amount * 100)
@@ -47,8 +46,15 @@ def read_amount():
                 return amount
         except ValueError:
             print("Amount must be a number.")
+
+
 def read_category():
-    pass 
+    while True:
+        category = input("Enter category: ").strip().title()
+        if not category:
+            print("Category must not be blank.")
+        else:
+            return category
 
 
 def read_date():
