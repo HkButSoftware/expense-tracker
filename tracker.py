@@ -1,6 +1,21 @@
 from datetime import datetime
+import sqlite3
+
+def create_table():
+    conn = sqlite3.connect("expenses.db") # connects to the expenses database
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS books (
+        id INTEGER PRIMARY KEY,
+        amount_halalas INTEGER NOT NULL,
+        category TEXT NOT NULL,
+        date TEXT NOT NULL
+        )    
+    """) # triple " for multi line strings, INTEGER PRIMARY KEY is unique id, doesn't change after created
+    conn.commit() # saves changes
+    conn.close() # closes connection to database
 
 def add_expense(expenses):
+    create_table()
     while True:
         try:
             amount = float(input("Enter amount: "))
