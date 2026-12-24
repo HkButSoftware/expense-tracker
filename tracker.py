@@ -4,7 +4,7 @@ import sqlite3
 def create_table():
     conn = sqlite3.connect("expenses.db") # connects to the expenses database
     conn.execute("""
-        CREATE TABLE IF NOT EXISTS books (
+        CREATE TABLE IF NOT EXISTS expenses (
         id INTEGER PRIMARY KEY,
         amount_halalas INTEGER NOT NULL,
         category TEXT NOT NULL,
@@ -14,8 +14,7 @@ def create_table():
     conn.commit() # saves changes
     conn.close() # closes connection to database
 
-def add_expense(expenses):
-    create_table()
+def add_expense():
     while True:
         try:
             amount = float(input("Enter amount: "))
@@ -32,26 +31,37 @@ def add_expense(expenses):
         except ValueError:
             print("Invalid date, try again.")
 
-    dictionary = {"amount": amount, "category": category, "date": date}
-    expenses.append(dictionary)
+    amount_halalas = round(amount * 100)
+    conn = sqlite3.connect("expenses.db")
+    conn.execute(
+        "INSERT INTO expenses (amount_halalas, category, date) VALUES (?, ?, ?)",
+        (amount_halalas, category, date), # the ? will pass my values seperately 
+        # from the query so inputs with ' or SQL injections don't break the database
+    )
+    conn.commit()
+    conn.close()
 
-def list_expenses(expenses):
-    if not expenses:
+def list_expenses():
+    conn = sqlite3.connect("expenses.db")
+    rows = conn.execute(
+        "SELECT date, category, amount_halalas FROM expenses"
+    ).fetchall()
+    conn.close()
+    if not rows:
         print("No expenses yet.")
         return 
-    for expense in expenses:
-        print(f"Category: {expense["category"]}, Amount: {expense["amount"]:.2f} SAR, Date: {expense["date"]}")
-    return
+    for date, category, amount_halalas in rows:
+        print(f"Category: {category}, Amount: {amount_halalas / 100:.2f} SAR, Date: {date}")
 
 def main():
-    expenses = []
+    create_table()
     while True:
         choice = input("1) Add  2) List  3) Quit: ")
         # call the right function, or break
         if choice == "1":
-            add_expense(expenses)
+            add_expense()
         elif choice == "2":
-            list_expenses(expenses)
+            list_expenses()
         elif choice == "3":
             break
         else:
