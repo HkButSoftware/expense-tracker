@@ -69,8 +69,8 @@ def read_date():
 def read_id():
     while True:
             try:
-                expense_id = int(input("Enter ID: "))
-                if not math.isfinite(expense_id) or expense_id <= 0:
+                expense_id = int(input("Enter ID (0 to return): "))
+                if not math.isfinite(expense_id) or expense_id < 0:
                     print("ID must be a valid non negative finite number.")
                 else:
                     return expense_id
@@ -81,18 +81,20 @@ def read_id():
 def list_expenses():
     conn = sqlite3.connect("expenses.db")
     rows = conn.execute(
-        "SELECT date, category, amount_halalas FROM expenses"
+        "SELECT id, date, category, amount_halalas FROM expenses"
     ).fetchall() # fetchall will get all the selected items as a list of tuples 
     conn.close()
     if not rows:
         print("No expenses yet.")
         return 
-    for date, category, amount_halalas in rows:
-        print(f"Category: {category}, Amount: {amount_halalas / 100:.2f} SAR, Date: {date}")
+    for id, date, category, amount_halalas in rows:
+        print(f"{id}. Category: {category}, Amount: {amount_halalas / 100:.2f} SAR, Date: {date}")
 
 
 def delete_expense():
     expense_id = read_id()
+    if expense_id == 0:
+        return
     conn = sqlite3.connect("expenses.db")
     cursor = conn.cursor()
     cursor.execute("DELETE FROM expenses WHERE id = ?", (expense_id,))
