@@ -66,29 +66,30 @@ def read_date():
         except ValueError:
             print("Invalid date, try again.")
 
+
 def read_id():
     while True:
-            try:
-                expense_id = int(input("Enter ID (0 to return): "))
-                if not math.isfinite(expense_id) or expense_id < 0:
-                    print("ID must be a valid non negative finite number.")
-                else:
-                    return expense_id
-            except ValueError:
-                print("ID must be a number.")
+        try:
+            expense_id = int(input("Enter ID (0 to return): "))
+            if expense_id < 0:
+                print("ID must be positive number.")
+            else:
+                return expense_id
+        except ValueError:
+            print("ID must be a number.")
 
 
 def list_expenses():
     conn = sqlite3.connect("expenses.db")
     rows = conn.execute(
-        "SELECT id, date, category, amount_halalas FROM expenses"
+        "SELECT expense_id, date, category, amount_halalas FROM expenses"
     ).fetchall() # fetchall will get all the selected items as a list of tuples 
     conn.close()
     if not rows:
         print("No expenses yet.")
         return 
-    for id, date, category, amount_halalas in rows:
-        print(f"{id}. Category: {category}, Amount: {amount_halalas / 100:.2f} SAR, Date: {date}")
+    for expense_id, date, category, amount_halalas in rows:
+        print(f"{expense_id}. Category: {category}, Amount: {amount_halalas / 100:.2f} SAR, Date: {date}")
 
 
 def delete_expense():
@@ -101,14 +102,14 @@ def delete_expense():
     if cursor.rowcount == 0:
         print("Expense does not exist.")
     else:
-       print("Expense deleted successfully.")
+        print("Expense deleted successfully.")
     conn.commit()
     conn.close()
 
 def main():
     create_table()
     while True:
-        choice = input("1) Add  2) List  3) Delete 4) Quit: ")
+        choice = input("1) Add,  2) List,  3) Delete, 4) Quit: ")
         # call the right function, or break
         if choice == "1":
             add_expense()
@@ -119,7 +120,7 @@ def main():
         elif choice == "4":
             break
         else:
-            print("Invalid choice, enter 1, 2 or 3.")
+            print("Invalid choice, enter 1, 2, 3 or 4.")
 
 
 if __name__ == "__main__":
