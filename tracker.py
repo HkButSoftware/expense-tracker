@@ -66,6 +66,17 @@ def read_date():
         except ValueError:
             print("Invalid date, try again.")
 
+def read_id():
+    while True:
+            try:
+                expense_id = int(input("Enter ID: "))
+                if not math.isfinite(expense_id) or expense_id <= 0:
+                    print("ID must be a valid non negative finite number.")
+                else:
+                    return expense_id
+            except ValueError:
+                print("ID must be a number.")
+
 
 def list_expenses():
     conn = sqlite3.connect("expenses.db")
@@ -80,16 +91,30 @@ def list_expenses():
         print(f"Category: {category}, Amount: {amount_halalas / 100:.2f} SAR, Date: {date}")
 
 
+def delete_expense():
+    expense_id = read_id()
+    conn = sqlite3.connect("expenses.db")
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM expenses WHERE id = ?", (expense_id,))
+    if cursor.rowcount == 0:
+        print("Expense does not exist.")
+    else:
+       print("Expense deleted successfully.")
+    conn.commit()
+    conn.close()
+
 def main():
     create_table()
     while True:
-        choice = input("1) Add  2) List  3) Quit: ")
+        choice = input("1) Add  2) List  3) Delete 4) Quit: ")
         # call the right function, or break
         if choice == "1":
             add_expense()
         elif choice == "2":
             list_expenses()
         elif choice == "3":
+            delete_expense()
+        elif choice == "4":
             break
         else:
             print("Invalid choice, enter 1, 2 or 3.")
