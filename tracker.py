@@ -82,7 +82,7 @@ def read_id():
 def list_expenses():
     conn = sqlite3.connect("expenses.db")
     rows = conn.execute(
-        "SELECT expense_id, date, category, amount_halalas FROM expenses"
+        "SELECT id, date, category, amount_halalas FROM expenses"
     ).fetchall() # fetchall will get all the selected items as a list of tuples 
     conn.close()
     if not rows:
@@ -106,10 +106,24 @@ def delete_expense():
     conn.commit()
     conn.close()
 
+
+def show_totals():
+    conn = sqlite3.connect("expenses.db")
+    cursor = conn.cursor()
+    rows = cursor.execute("SELECT category, SUM(amount_halalas) FROM expenses GROUP BY category").fetchall()
+    conn.close()
+    
+    grand_total = 0
+    for category, total in rows:
+        grand_total += total
+        print(f"{category}: {total / 100:.2f} SAR")
+    print(f"Grand total: {grand_total / 100:.2f}")
+    
+
 def main():
     create_table()
     while True:
-        choice = input("1) Add,  2) List,  3) Delete, 4) Quit: ")
+        choice = input("1) Add,  2) List,  3) Delete, 4) Total expenses, 5) Quit: ")
         # call the right function, or break
         if choice == "1":
             add_expense()
@@ -118,9 +132,11 @@ def main():
         elif choice == "3":
             delete_expense()
         elif choice == "4":
+            show_totals()
+        elif choice == "5":
             break
         else:
-            print("Invalid choice, enter 1, 2, 3 or 4.")
+            print("Invalid choice, enter 1, 2, 3, 4 or 5.")
 
 
 if __name__ == "__main__":
