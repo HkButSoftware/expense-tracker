@@ -35,6 +35,7 @@ def get_expenses():
     conn.close()
     return rows
 
+
 def delete_expense(expense_id):
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
