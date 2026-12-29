@@ -3,6 +3,7 @@ import database
     # tmp_path gives you the path to a new empty folder made for this one test
     # monkeypatch lets you change something during a test, and undoes the change when the test ends
     # ask for both helpers, u get what u ask for
+    # to run all tests run in terminal: python -m pytest -v   
 def test_saved_expense_is_returned(tmp_path, monkeypatch): 
     # monkeypatch makes a temporary change thats over when the test is, set attribute means changing a variable
     # belonging to an object 
