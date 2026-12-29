@@ -1,22 +1,45 @@
 from contextlib import asynccontextmanager
-
 from fastapi import FastAPI
-
+from typing import Annotated
+from pydantic import BaseModel, Field, StringConstraints
 import database
+import datetime
 
 
-# the lifespan determines what happens at the start and then 
-# at the end, here it's just yielding which is pausing
-# with the current state saved
+# Runs startup code before yield, then shutdown/cleanup code after yield
 @asynccontextmanager
 async def lifespan(app):
     database.create_table()
     yield
 
-# creating an app object, first lifespan is a kwarg
+# creating an app object, this first lifespan is a kwarg
 app = FastAPI(lifespan=lifespan)
 
-# what happens if a get request is sent to the /expenses url
+# Blueprint + runtime validator for incoming expense payloads;
+# invalid inputs raise Pydantic's ValidationError (422 in FastAPI).
+class NewExpense(BaseModel):
+    # field is the parameters by which an amount is valid, (le is less or equal to)
+    amount: float = Field(gt=0, le=1_000_000, allow_inf_nan=False)
+    # Annotated + StringConstraints: static checkers see str;
+    # Pydantic enforces trimming and min_length at runtime.
+    category: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+    # date is a correct date ("2026-12-29")
+    date: datetime.date
+
+# POST /expenses: multiply by 100 because amount is in halalas
+# 201 is request succeeded and server created one or more resources as a result
+@app.post("/expenses", status_code=201)
+def add_expense(expense: NewExpense):
+    database.save_expense(
+        round(expense.amount * 100),
+        expense.category.title(),
+        # iso turns the date back into YYYY-MM-DD Format
+        expense.date.isoformat(),
+    )
+    return {"message": "Expense added"}
+
+
+# GET /expenses: DB stores amounts in minor units (e.g., halalas), so divide by 100 on output
 @app.get("/expenses")
 def list_expenses():
     rows = database.get_expenses()
