@@ -1,5 +1,5 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from typing import Annotated
 from pydantic import BaseModel, Field, StringConstraints
 import database
@@ -37,6 +37,13 @@ def add_expense(expense: NewExpense):
         expense.date.isoformat(),
     )
     return {"message": "Expense added"}
+
+
+# DELETE /expenses, 204 is success, no content
+@app.delete("/expenses/{expense_id}", status_code=204)
+def delete_expense(expense_id: int):
+    if not database.delete_expense(expense_id):
+        raise HTTPException(status_code=404, detail="Expense not found")    
 
 
 # GET /expenses: DB stores amounts in minor units (e.g., halalas), so divide by 100 on output
