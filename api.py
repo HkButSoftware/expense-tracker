@@ -54,3 +54,13 @@ def list_expenses():
         {"id": i, "date": d, "category": c, "amount": a / 100}
         for i, d, c, a in rows
     ]
+
+
+@app.get("/totals")
+def get_totals():
+    rows = database.get_totals()
+    # total is in halalas
+    return [
+        {"category": c, "total": t / 100}
+        for c, t in rows
+    ]
