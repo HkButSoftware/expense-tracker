@@ -36,6 +36,8 @@ opentelemetry-semantic-conventions==0.67b2
 packaging==26.4
 pluggy==1.7.0
 protobuf==7.37.1
+psycopg==3.3.11
+psycopg-binary==3.3.11
 pydantic==2.14.4
 pydantic-extra-types==2.11.1
 pydantic-settings==2.16.4
