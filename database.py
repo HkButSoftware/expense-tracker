@@ -1,54 +1,45 @@
-import sqlite3
+import psycopg
+import os
 
-DB_PATH = "expenses.db"
+def connect():
+    return psycopg.connect(os.environ["DATABASE_URL"])
 
 def create_table():
-    conn = sqlite3.connect(DB_PATH) # connects to the expenses database
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS expenses (
-        id INTEGER PRIMARY KEY,
-        amount_halalas INTEGER NOT NULL,
-        category TEXT NOT NULL,
-        date TEXT NOT NULL
-        )    
-    """) # triple " for multi line strings, INTEGER PRIMARY KEY is unique id, doesn't change after created
-    conn.commit() # saves changes
-    conn.close() # closes connection to database
+    with connect() as conn: # connects to the expenses database
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS expenses (
+            id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+            amount_halalas INTEGER NOT NULL,
+            category TEXT NOT NULL,
+            date TEXT NOT NULL)
+            """)
+     # triple " for multi line strings, id key is a unique id, doesn't change after created
 
 
 def save_expense(amount_halalas, category, date):
-    conn = sqlite3.connect(DB_PATH)
-    conn.execute(
-        "INSERT INTO expenses (amount_halalas, category, date) VALUES (?, ?, ?)",
-        (amount_halalas, category, date), # the ? will pass my values seperately 
-        # from the query so inputs with ' or SQL injections don't break the database
-    )
-    conn.commit()
-    conn.close()
+    with connect() as conn: # connects to the expenses database
+        conn.execute("INSERT INTO expenses (amount_halalas, category, date) VALUES (%s, %s, %s)", 
+            (amount_halalas, category, date)) 
+    # the %s will pass my values seperately 
+    # from the query so inputs with ' or SQL injections don't break the database
 
 
 def get_expenses():
-    conn = sqlite3.connect(DB_PATH)
-    rows = conn.execute(
+    with connect() as conn: # connects to the expenses database
+        rows = conn.execute(
         "SELECT id, date, category, amount_halalas FROM expenses"
-    ).fetchall() # fetchall will get all the selected items as a list of tuples 
-    conn.close()
+        ).fetchall() # fetchall will get all the selected items as a list of tuples 
     return rows
 
 
 def delete_expense(expense_id):
-    conn = sqlite3.connect(DB_PATH)
-    cursor = conn.cursor()
-    cursor.execute("DELETE FROM expenses WHERE id = ?", (expense_id,))
-    deleted = cursor.rowcount > 0
-    conn.commit()
-    conn.close()
+    with connect() as conn: # connects to the expenses database
+        cursor = conn.execute("DELETE FROM expenses WHERE id = %s", (expense_id,))
+        deleted = cursor.rowcount > 0
     return deleted
 
 
 def get_totals():
-    conn = sqlite3.connect(DB_PATH)
-    cursor = conn.cursor()
-    rows = cursor.execute("SELECT category, SUM(amount_halalas) FROM expenses GROUP BY category").fetchall()
-    conn.close()
+    with connect() as conn: # connects to the expenses database
+        rows = conn.execute("SELECT category, SUM(amount_halalas) FROM expenses GROUP BY category").fetchall()
     return rows
